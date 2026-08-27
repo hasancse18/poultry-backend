@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/users")
-@PreAuthorize("hasRole('ORGANIZATION_ADMIN')")
+@PreAuthorize("hasAnyRole('ORGANIZATION_ADMIN', 'SUPER_ADMIN')")
 public class UserController {
 
     private final UserService userService;
@@ -37,11 +37,12 @@ public class UserController {
 
     @GetMapping
     public ApiResponse<PageResponse<UserResponse>> list(
+            @RequestParam(required = false) Long organizationId,
             @RequestParam(defaultValue = "") String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) String sort) {
-        return ApiResponse.ok(userService.list(search, page, size, sort));
+        return ApiResponse.ok(userService.list(organizationId, search, page, size, sort));
     }
 
     @GetMapping("/{id}")

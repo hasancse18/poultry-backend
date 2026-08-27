@@ -21,7 +21,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/organizations")
-@PreAuthorize("hasRole('SUPER_ADMIN')")
 public class OrganizationController {
 
     private final OrganizationService organizationService;
@@ -36,6 +35,7 @@ public class OrganizationController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ApiResponse<PageResponse<OrganizationResponse>> list(
             @RequestParam(defaultValue = "") String search,
             @RequestParam(required = false) Status status,
@@ -46,17 +46,20 @@ public class OrganizationController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ApiResponse<OrganizationResponse> get(@PathVariable Long id) {
         return ApiResponse.ok(organizationService.get(id));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ApiResponse<OrganizationResponse> update(@PathVariable Long id,
                                                     @Valid @RequestBody OrganizationUpdateRequest request) {
         return ApiResponse.ok("Organization updated", organizationService.update(id, request));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('SUPER_ADMIN')")
     public ApiResponse<Void> delete(@PathVariable Long id) {
         organizationService.delete(id);
         return ApiResponse.ok("Organization deactivated", null);

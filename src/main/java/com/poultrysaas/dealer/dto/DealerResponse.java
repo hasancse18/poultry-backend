@@ -14,6 +14,9 @@ public record DealerResponse(
         String shopName,
         BigDecimal creditLimit,
         Status status,
+        Long userId,
+        String username,
+        String email,
         Instant createdAt,
         Instant updatedAt) {
 }

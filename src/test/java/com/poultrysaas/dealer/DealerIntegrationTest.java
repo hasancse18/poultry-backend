@@ -29,7 +29,8 @@ class DealerIntegrationTest extends AbstractIntegrationTest {
     private DealerRepository dealerRepository;
 
     private DealerCreateRequest request(String name, String nid) {
-        return new DealerCreateRequest(name, "01710000001", "Test Address", nid, "Shop One",
+        String username = "dealer_" + UUID.randomUUID().toString().substring(0, 8);
+        return new DealerCreateRequest(name, username, "Password@123", "dealer@test.com", "01710000001", "Test Address", nid, "Shop One",
                 new BigDecimal("50000.00"));
     }
 
@@ -69,7 +70,7 @@ class DealerIntegrationTest extends AbstractIntegrationTest {
         User admin = fixtures.user(org.getId(), "Dealer Admin C", "ORGANIZATION_ADMIN");
         String token = loginToken(admin.getUsername(), fixtures.password());
 
-        createDealer(token, new DealerCreateRequest("Gamma Poultry", "01710000001", "Addr", "NID-C1",
+        createDealer(token, new DealerCreateRequest("Gamma Poultry", "dealer_gamma", "Password@123", "gamma@test.com", "01710000001", "Addr", "NID-C1",
                 "Shop", new BigDecimal("-1.00")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
@@ -81,7 +82,7 @@ class DealerIntegrationTest extends AbstractIntegrationTest {
         User admin = fixtures.user(org.getId(), "Dealer Admin D", "ORGANIZATION_ADMIN");
         String token = loginToken(admin.getUsername(), fixtures.password());
 
-        createDealer(token, new DealerCreateRequest("  ", "01710000001", "Addr", "NID-D1",
+        createDealer(token, new DealerCreateRequest("  ", "dealer_delta", "Password@123", "delta@test.com", "01710000001", "Addr", "NID-D1",
                 "Shop", BigDecimal.ZERO))
                 .andExpect(status().isBadRequest());
     }
@@ -96,6 +97,9 @@ class DealerIntegrationTest extends AbstractIntegrationTest {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("organizationId", orgB.getId());
         body.put("name", "Epsilon Poultry");
+        body.put("username", "dealer_eps_" + UUID.randomUUID().toString().substring(0, 8));
+        body.put("password", "Password@123");
+        body.put("email", "eps@test.com");
         body.put("phone", "01710000001");
         body.put("address", "Addr");
         body.put("nid", "NID-E1");

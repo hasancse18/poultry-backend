@@ -20,6 +20,10 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Optional<User> findByOrganizationIdAndId(Long organizationId, Long id);
 
+    Optional<User> findByOrganizationIdAndDealerId(Long organizationId, Long dealerId);
+
+    Optional<User> findByOrganizationIdAndFarmerId(Long organizationId, Long farmerId);
+
     @Query("select u from User u join fetch u.roles where u.username = :username")
     Optional<User> findByUsernameWithRoles(@Param("username") String username);
 

@@ -4,6 +4,7 @@ import com.poultrysaas.dealer.dto.DealerCreateRequest;
 import com.poultrysaas.dealer.dto.DealerResponse;
 import com.poultrysaas.dealer.dto.DealerUpdateRequest;
 import com.poultrysaas.dealer.entity.Dealer;
+import com.poultrysaas.user.entity.User;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -33,6 +34,10 @@ public class DealerMapper {
     }
 
     public DealerResponse toResponse(Dealer dealer) {
+        return toResponse(dealer, null);
+    }
+
+    public DealerResponse toResponse(Dealer dealer, User user) {
         return new DealerResponse(
                 dealer.getId(),
                 dealer.getOrganizationId(),
@@ -43,6 +48,9 @@ public class DealerMapper {
                 dealer.getShopName(),
                 dealer.getCreditLimit(),
                 dealer.getStatus(),
+                user != null ? user.getId() : null,
+                user != null ? user.getUsername() : null,
+                user != null ? user.getEmail() : null,
                 dealer.getCreatedAt(),
                 dealer.getUpdatedAt());
     }

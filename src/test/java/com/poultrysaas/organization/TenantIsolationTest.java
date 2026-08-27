@@ -69,24 +69,14 @@ class TenantIsolationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void organizationUserCannotCreateOrganizations() throws Exception {
+    void organizationUserCannotListOrganizations() throws Exception {
         Organization orgA = fixtures.organization("Tenant Eta");
         User adminA = fixtures.user(orgA.getId(), "Isolation Admin G", "ORGANIZATION_ADMIN");
 
         String token = loginToken(adminA.getUsername(), fixtures.password());
-        java.util.Map<String, Object> orgBody = new java.util.LinkedHashMap<>();
-        orgBody.put("name", "Rogue Org");
-        orgBody.put("code", "ROGUE01");
-        orgBody.put("contactName", null);
-        orgBody.put("contactEmail", null);
-        orgBody.put("contactPhone", null);
-        orgBody.put("address", null);
-        String body = objectMapper.writeValueAsString(orgBody);
 
         performAuthed(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                        .post("/api/v1/organizations")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(body), token)
+                        .get("/api/v1/organizations"), token)
                 .andExpect(status().isForbidden());
     }
 

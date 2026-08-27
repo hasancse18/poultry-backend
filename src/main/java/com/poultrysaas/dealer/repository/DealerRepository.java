@@ -13,6 +13,8 @@ public interface DealerRepository extends JpaRepository<Dealer, Long> {
 
     Optional<Dealer> findByOrganizationIdAndId(Long organizationId, Long id);
 
+    Optional<Dealer> findFirstByOrganizationId(Long organizationId);
+
     boolean existsByOrganizationId(Long organizationId);
 
     boolean existsByOrganizationIdAndId(Long organizationId, Long id);

@@ -15,6 +15,7 @@ import com.poultrysaas.farmer.entity.Farmer;
 import com.poultrysaas.farmer.repository.FarmerRepository;
 import com.poultrysaas.organization.entity.Organization;
 import com.poultrysaas.user.entity.User;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -26,7 +27,8 @@ class FarmerIntegrationTest extends AbstractIntegrationTest {
     private FarmerRepository farmerRepository;
 
     private FarmerCreateRequest request(Long dealerId, String name, String nid) {
-        return new FarmerCreateRequest(dealerId, name, "01720000001", "Farm Address", "Village One", nid);
+        String username = "farmer_" + UUID.randomUUID().toString().substring(0, 8);
+        return new FarmerCreateRequest(dealerId, name, username, "Password@123", "farmer@test.com", "01720000001", "Farm Address", "Village One", nid);
     }
 
     private ResultActions createFarmer(String token, Object body) throws Exception {

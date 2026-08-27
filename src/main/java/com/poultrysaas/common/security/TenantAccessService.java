@@ -43,6 +43,9 @@ public class TenantAccessService {
      * level roles pass after the tenant check.
      */
     public void assertDealerAccess(Long dealerId) {
+        if (SecurityUtils.isSuperAdmin()) {
+            return;
+        }
         UserPrincipal user = SecurityUtils.currentUser();
         if (user.getDealerId() != null && !user.getDealerId().equals(dealerId)) {
             throw new ForbiddenException("You can only access your own dealer data");
@@ -55,6 +58,9 @@ public class TenantAccessService {
      * pass after the tenant check.
      */
     public void assertFarmerAccess(Long farmerId, Long farmerDealerId) {
+        if (SecurityUtils.isSuperAdmin()) {
+            return;
+        }
         UserPrincipal user = SecurityUtils.currentUser();
         if (user.getFarmerId() != null) {
             if (!user.getFarmerId().equals(farmerId)) {

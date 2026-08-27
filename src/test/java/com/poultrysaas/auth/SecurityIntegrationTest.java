@@ -44,13 +44,13 @@ class SecurityIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void superAdminCannotManageOrganizationUsers() throws Exception {
+    void superAdminCanManageOrganizationUsers() throws Exception {
         User superAdmin = fixtures.superAdmin("Zeta Super Admin");
         String token = loginToken(superAdmin.getUsername(), fixtures.password());
 
         getAuthed(token, "/api/v1/users")
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
     }
 
     @Test

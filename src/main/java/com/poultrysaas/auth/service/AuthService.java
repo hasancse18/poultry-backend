@@ -29,16 +29,36 @@ public class AuthService {
     private final JwtService jwtService;
     private final JwtProperties jwtProperties;
     private final UserRepository userRepository;
+    private final com.poultrysaas.organization.repository.OrganizationRepository organizationRepository;
     private final LoginAttemptService loginAttemptService;
+    private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
 
     public AuthService(AuthenticationManager authenticationManager, JwtService jwtService,
                        JwtProperties jwtProperties, UserRepository userRepository,
-                       LoginAttemptService loginAttemptService) {
+                       com.poultrysaas.organization.repository.OrganizationRepository organizationRepository,
+                       LoginAttemptService loginAttemptService,
+                       org.springframework.security.crypto.password.PasswordEncoder passwordEncoder) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.jwtProperties = jwtProperties;
         this.userRepository = userRepository;
+        this.organizationRepository = organizationRepository;
         this.loginAttemptService = loginAttemptService;
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    @Transactional
+    public void changePassword(com.poultrysaas.auth.dto.ChangePasswordRequest request) {
+        UserPrincipal principal = SecurityUtils.currentUser();
+        var user = userRepository.findByUsernameWithRoles(principal.getUsername())
+                .orElseThrow(() -> new UnauthorizedException("User no longer exists"));
+
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new com.poultrysaas.common.exception.BusinessException("Current password is incorrect");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
     }
 
     public LoginResponse login(LoginRequest request, HttpServletRequest httpRequest) {
@@ -66,6 +86,9 @@ public class AuthService {
         UserPrincipal principal = SecurityUtils.currentUser();
         var user = userRepository.findByUsernameWithRoles(principal.getUsername())
                 .orElseThrow(() -> new UnauthorizedException("User no longer exists"));
+        var orgType = user.getOrganizationId() != null
+                ? organizationRepository.findTypeById(user.getOrganizationId()).orElse(null)
+                : null;
         return new MeResponse(
                 user.getId(),
                 user.getUsername(),
@@ -73,6 +96,7 @@ public class AuthService {
                 user.getEmail(),
                 user.getPhone(),
                 user.getOrganizationId(),
+                orgType,
                 user.getDealerId(),
                 user.getFarmerId(),
                 user.getRoles().stream().map(Role::getName).collect(Collectors.toSet()),

@@ -53,6 +53,7 @@ public class SecurityConfig {
                                         "You do not have permission to perform this action", "FORBIDDEN")))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/organizations").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/test").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);

@@ -4,6 +4,7 @@ import com.poultrysaas.farmer.dto.FarmerCreateRequest;
 import com.poultrysaas.farmer.dto.FarmerResponse;
 import com.poultrysaas.farmer.dto.FarmerUpdateRequest;
 import com.poultrysaas.farmer.entity.Farmer;
+import com.poultrysaas.user.entity.User;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -33,6 +34,10 @@ public class FarmerMapper {
     }
 
     public FarmerResponse toResponse(Farmer farmer) {
+        return toResponse(farmer, null);
+    }
+
+    public FarmerResponse toResponse(Farmer farmer, User user) {
         return new FarmerResponse(
                 farmer.getId(),
                 farmer.getOrganizationId(),
@@ -43,6 +48,9 @@ public class FarmerMapper {
                 farmer.getVillage(),
                 farmer.getNid(),
                 farmer.getStatus(),
+                user != null ? user.getId() : null,
+                user != null ? user.getUsername() : null,
+                user != null ? user.getEmail() : null,
                 farmer.getCreatedAt(),
                 farmer.getUpdatedAt());
     }

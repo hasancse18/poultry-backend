@@ -35,4 +35,11 @@ public class AuthController {
     public ApiResponse<MeResponse> me() {
         return ApiResponse.ok(authService.me());
     }
+
+    @org.springframework.web.bind.annotation.PutMapping("/change-password")
+    @PreAuthorize("isAuthenticated()")
+    public ApiResponse<Void> changePassword(@Valid @RequestBody com.poultrysaas.auth.dto.ChangePasswordRequest request) {
+        authService.changePassword(request);
+        return ApiResponse.ok("Password changed successfully", null);
+    }
 }

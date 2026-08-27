@@ -13,6 +13,9 @@ public record FarmerResponse(
         String village,
         String nid,
         Status status,
+        Long userId,
+        String username,
+        String email,
         Instant createdAt,
         Instant updatedAt) {
 }

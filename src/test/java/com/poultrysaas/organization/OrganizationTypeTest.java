@@ -20,6 +20,7 @@ import com.poultrysaas.user.entity.User;
 import com.poultrysaas.user.repository.UserRepository;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -57,6 +58,8 @@ class OrganizationTypeTest extends AbstractIntegrationTest {
     private void createDealer(String token, String name, String nid) throws Exception {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("name", name);
+        body.put("username", "d_" + UUID.randomUUID().toString().substring(0, 8));
+        body.put("password", "Password@123");
         body.put("nid", nid);
         body.put("creditLimit", "100000.00");
         performAuthed(post("/api/v1/dealers")
@@ -69,6 +72,8 @@ class OrganizationTypeTest extends AbstractIntegrationTest {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("dealerId", dealerId);
         body.put("name", name);
+        body.put("username", "f_" + UUID.randomUUID().toString().substring(0, 8));
+        body.put("password", "Password@123");
         String response = performAuthed(post("/api/v1/farmers")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)), token)
@@ -141,6 +146,8 @@ class OrganizationTypeTest extends AbstractIntegrationTest {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("dealerId", own.getId());
         body.put("name", "Rogue Farmer");
+        body.put("username", "rogue_f_" + UUID.randomUUID().toString().substring(0, 8));
+        body.put("password", "Password@123");
         performAuthed(post("/api/v1/farmers")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(body)), token)
@@ -250,6 +257,8 @@ class OrganizationTypeTest extends AbstractIntegrationTest {
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("name", "Second Profile");
+        body.put("username", "second_dealer_" + UUID.randomUUID().toString().substring(0, 8));
+        body.put("password", "Password@123");
         body.put("nid", "NID-SECOND");
         body.put("creditLimit", "50000.00");
         performAuthed(post("/api/v1/dealers")
@@ -309,6 +318,8 @@ class OrganizationTypeTest extends AbstractIntegrationTest {
         Map<String, Object> farmerBody = new LinkedHashMap<>();
         farmerBody.put("dealerId", dealerB.getId());
         farmerBody.put("name", "Cross Tenant Farmer");
+        farmerBody.put("username", "cross_f_" + UUID.randomUUID().toString().substring(0, 8));
+        farmerBody.put("password", "Password@123");
         performAuthed(post("/api/v1/farmers")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(farmerBody)), tokenB)

@@ -5,6 +5,7 @@ import com.poultrysaas.common.exception.BusinessException;
 import com.poultrysaas.common.exception.ForbiddenException;
 import com.poultrysaas.common.exception.ResourceNotFoundException;
 import com.poultrysaas.common.response.PageResponse;
+import com.poultrysaas.common.security.SecurityUtils;
 import com.poultrysaas.common.security.TenantAccessService;
 import com.poultrysaas.common.util.PageRequestBuilder;
 import com.poultrysaas.dealer.repository.DealerRepository;
@@ -79,12 +80,22 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<UserResponse> list(String search, int page, int size, String sort) {
-        Long organizationId = tenantAccessService.requiredOrganizationId();
+    public PageResponse<UserResponse> list(Long organizationId, String search, int page, int size, String sort) {
+        Long effectiveOrgId = SecurityUtils.isSuperAdmin() ? organizationId : tenantAccessService.requiredOrganizationId();
         Pageable pageable = PageRequestBuilder.build(page, size, sort, "id,asc");
         String safeSearch = search == null ? "" : search;
-        return PageResponse.of(
-                userRepository.searchByOrganization(organizationId, safeSearch, pageable).map(mapper::toResponse));
+        if (effectiveOrgId != null) {
+            return PageResponse.of(
+                    userRepository.searchByOrganization(effectiveOrgId, safeSearch, pageable).map(mapper::toResponse));
+        } else {
+            return PageResponse.of(
+                    userRepository.findAll(pageable).map(mapper::toResponse));
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<UserResponse> list(String search, int page, int size, String sort) {
+        return list(null, search, page, size, sort);
     }
 
     @Transactional(readOnly = true)
@@ -113,9 +124,14 @@ public class UserService {
     public void resetPassword(Long id, PasswordResetRequest request) {
         User user = findScoped(id);
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
     }
 
     private User findScoped(Long id) {
+        if (SecurityUtils.isSuperAdmin()) {
+            return userRepository.findById(id)
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        }
         Long organizationId = tenantAccessService.requiredOrganizationId();
         return userRepository.findByOrganizationIdAndId(organizationId, id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
@@ -124,6 +140,12 @@ public class UserService {
     private Set<Role> resolveRoles(Set<String> roleNames) {
         if (roleNames.contains(SUPER_ADMIN_ROLE)) {
             throw new ForbiddenException("SUPER_ADMIN role cannot be assigned by organization users");
+        }
+        if (roleNames.contains("DEALER")) {
+            throw new BusinessException("Dealers must be registered from the Dealers menu");
+        }
+        if (roleNames.contains("FARMER")) {
+            throw new BusinessException("Farmers must be registered from the Farmers menu");
         }
         List<Role> roles = roleRepository.findAllByNameIn(roleNames);
         if (roles.size() != roleNames.size()) {

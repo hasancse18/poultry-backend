@@ -9,6 +9,7 @@ import com.poultrysaas.common.security.SecurityUtils;
 import com.poultrysaas.common.security.TenantAccessService;
 import com.poultrysaas.common.security.UserPrincipal;
 import com.poultrysaas.common.util.PageRequestBuilder;
+import com.poultrysaas.dealer.entity.Dealer;
 import com.poultrysaas.dealer.repository.DealerRepository;
 import com.poultrysaas.inventory.dto.AdjustmentRequest;
 import com.poultrysaas.inventory.dto.InventoryResponse;
@@ -100,6 +101,11 @@ public class InventoryService {
     @Transactional
     public TransferResponse transfer(TransferRequest request) {
         Long organizationId = tenantAccessService.requiredOrganizationId();
+        OrganizationType orgType = organizationRepository.findTypeById(organizationId)
+                .orElse(OrganizationType.POULTRY_COMPANY);
+        if (orgType == OrganizationType.DEALER) {
+            throw new BusinessException("Stock transfers are not available for independent dealers. Independent dealers purchase stock directly from suppliers into their inventory.");
+        }
         Product product = lockProduct(organizationId, request.productId());
         ResolvedStock source = resolveStock(organizationId, request.fromStockPoint(), request.fromDealerId(), "fromDealerId");
         ResolvedStock destination = resolveStock(organizationId, request.toStockPoint(), request.toDealerId(), "toDealerId");
@@ -281,6 +287,25 @@ public class InventoryService {
     }
 
     private ResolvedStock resolveStock(Long organizationId, StockPoint stockPoint, Long dealerId, String dealerField) {
+        OrganizationType orgType = organizationRepository.findTypeById(organizationId)
+                .orElse(OrganizationType.POULTRY_COMPANY);
+        if (orgType == OrganizationType.DEALER) {
+            Long resolvedDealerId = dealerId;
+            if (resolvedDealerId == null) {
+                UserPrincipal user = SecurityUtils.currentUser();
+                resolvedDealerId = user.getDealerId();
+                if (resolvedDealerId == null) {
+                    resolvedDealerId = dealerRepository.findFirstByOrganizationId(organizationId)
+                            .map(Dealer::getId)
+                            .orElseThrow(() -> new BusinessException("No dealer profile found for this organization"));
+                }
+            }
+            if (!dealerRepository.existsByOrganizationIdAndId(organizationId, resolvedDealerId)) {
+                throw new BusinessException("Dealer does not exist in this organization");
+            }
+            return new ResolvedStock(StockPoint.DEALER, resolvedDealerId);
+        }
+
         StockPoint resolved = stockPoint == null ? StockPoint.COMPANY : stockPoint;
         if (resolved == StockPoint.DEALER) {
             if (dealerId == null) {
